@@ -20,6 +20,19 @@ st.set_page_config(
 
 
 # =========================================================
+# BARRA LATERAL: NAVEGAÇÃO
+# =========================================================
+
+with st.sidebar:
+    st.markdown("### 💧 HydroSearchPE")
+    st.caption("Navegação do Sistema")
+    st.page_link("app.py", label="🔍 Busca nos Boletins (RI)", icon="📄")
+    st.page_link("pages/tendencias.py", label="🌧️ Tendências APAC", icon="📊")
+    st.write("---")
+    st.caption("Fonte: APAC (Agência Pernambucana de Águas e Clima)")
+
+
+# =========================================================
 # INICIALIZAÇÃO DO SISTEMA
 # =========================================================
 
