@@ -130,7 +130,9 @@ class Buscador:
                 "score": score,
                 "termo": termo,
                 "tf": tf,
-                "idf": idf
+                "idf": idf,
+                "frequencia": frequencia,
+                "tamanho_doc": tamanho_documento
             })
 
         # ---------------------------------------------

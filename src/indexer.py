@@ -1,3 +1,4 @@
+import math
 from collections import defaultdict
 from preprocessor import tokenizar_e_limpar
 
@@ -154,6 +155,59 @@ class Indexador:
             categorias[categoria] = categorias.get(categoria, 0) + 1
 
         return categorias
+
+    def obter_estatisticas_termos(self, n: int = 25, min_len: int = 3) -> list:
+        """
+        Retorna os N termos mais frequentes com cobertura documental e IDF.
+        """
+        total_docs = len(self.documentos)
+        if total_docs == 0:
+            return []
+
+        estatisticas = []
+        for termo, docs in self.indice_invertido.items():
+            if len(termo) < min_len:
+                continue
+
+            ocorrencias = sum(len(posicoes) for posicoes in docs.values())
+            docs_com_termo = len(docs)
+            cobertura_pct = (docs_com_termo / total_docs) * 100
+            idf = math.log(total_docs / docs_com_termo) if docs_com_termo > 0 else 0.0
+
+            estatisticas.append({
+                "termo": termo,
+                "ocorrencias": ocorrencias,
+                "docs_com_termo": docs_com_termo,
+                "cobertura_pct": cobertura_pct,
+                "idf": idf
+            })
+
+        estatisticas.sort(key=lambda item: item["ocorrencias"], reverse=True)
+        return estatisticas[:n]
+
+    def obter_estatisticas_documentos(self, n: int = 15) -> list:
+        """
+        Retorna os documentos ordenados por quantidade total de tokens válidos,
+        incluindo a contagem de termos únicos de cada boletim.
+        """
+        unicos_por_doc = defaultdict(int)
+        for docs in self.indice_invertido.values():
+            for doc_id in docs:
+                unicos_por_doc[doc_id] += 1
+
+        estatisticas = []
+        for doc_id, total_tokens in self.tamanho_documentos.items():
+            meta = self.obter_metadados(doc_id)
+            estatisticas.append({
+                "doc_id": doc_id,
+                "titulo": meta.get("titulo", f"Doc {doc_id}"),
+                "arquivo": meta.get("arquivo", ""),
+                "total_tokens": total_tokens,
+                "termos_unicos": unicos_por_doc.get(doc_id, 0)
+            })
+
+        estatisticas.sort(key=lambda item: item["total_tokens"], reverse=True)
+        return estatisticas[:n]
 
 
 # =========================================================
