@@ -56,10 +56,13 @@ def _renderizar_mapa(df_mapa: pd.DataFrame, col_janela: str, rotulo_janela: str)
 
     camada = pdk.Layer(
         "ScatterplotLayer",
+        id="estacoes_chuva",
         data=df_geo,
         get_position="[longitude, latitude]",
         get_fill_color="color",
         get_radius="radius",
+        radius_min_pixels=6,
+        radius_max_pixels=42,
         pickable=True,
         auto_highlight=True,
         stroked=True,
@@ -97,7 +100,36 @@ def _renderizar_mapa(df_mapa: pd.DataFrame, col_janela: str, rotulo_janela: str)
         tooltip=tooltip,
     )
 
-    st.pydeck_chart(deck, width="stretch")
+    evento_mapa = st.pydeck_chart(
+        deck,
+        width="stretch",
+        on_select="rerun",
+        selection_mode="single-object",
+        key="mapa_chuva",
+    )
+
+    selecionados = []
+    if evento_mapa and hasattr(evento_mapa, "selection"):
+        selecionados = evento_mapa.selection.get("objects", {}).get("estacoes_chuva", [])
+
+    if selecionados:
+        ponto = selecionados[0]
+        with st.container(border=True):
+            st.markdown(
+                f"**Estação selecionada:** {ponto.get('municipio', '-')} — {ponto.get('estacao', '-')}"
+            )
+            d1, d2, d3, d4 = st.columns(4)
+            with d1:
+                st.metric(f"Acumulado ({rotulo_janela})", ponto.get("chuva_fmt", "0.0 mm"))
+            with d2:
+                st.metric("Mesorregião", ponto.get("mesoregiao", "-"))
+            with d3:
+                st.metric("Bacia", ponto.get("bacia", "-"))
+            with d4:
+                leitura = ponto.get("data_hora_ultima_leitura") or "-"
+                st.metric("Última leitura", str(leitura).split(" ")[-1] if " " in str(leitura) else str(leitura))
+            st.caption(f"Data/hora completa da leitura: {ponto.get('data_hora_ultima_leitura', '-')}")
+
     st.caption(
         "Legenda de intensidade: "
         "Cinza = 0 mm | Azul claro = >0–5 mm | Azul = 5–25 mm | "
@@ -295,7 +327,7 @@ def renderizar_tela_chuvas():
     with st.container(border=True):
         st.markdown(f"### Mapa de Precipitação Acumulada ({rotulo_janela})")
         st.caption(
-            "Passe o cursor sobre os pontos para ver município, estação, bacia e acumulado em milímetros."
+            "Passe o cursor ou clique sobre os círculos para ver município, estação, bacia e acumulado em milímetros."
         )
         _renderizar_mapa(df_valid, col_janela, rotulo_janela)
 
