@@ -5,6 +5,7 @@ import streamlit as st
 
 from extractor import extrair_boletins
 from indexer import Indexador
+from rainfall_view import renderizar_tela_chuvas
 from searcher import Buscador
 
 
@@ -16,6 +17,94 @@ st.set_page_config(
     page_title="HydroSearchPE",
     layout="centered"
 )
+
+
+# =========================================================
+# NAVBAR FIXA
+# =========================================================
+
+st.markdown(
+    """
+    <style>
+    [data-testid="stHeader"] {
+        background: transparent !important;
+        height: 32px;
+        z-index: 999;
+    }
+
+    [data-testid="stToolbar"] {
+        top: 12px;
+    }
+
+    .hydro-navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 64px;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        padding: 0 2rem;
+        background: transparent;
+        color: inherit;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+    }
+
+    .hydro-navbar::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: currentColor;
+        filter: grayscale(1) contrast(1000%) invert(1);
+    }
+
+    [data-testid="stAppViewContainer"] {
+        padding-top: 64px;
+    }
+
+    [data-testid="stMainBlockContainer"] {
+        padding-top: 5.5rem !important;
+    }
+    </style>
+    <div class="hydro-navbar">HydroSearchPE</div>
+    """,
+    unsafe_allow_html=True
+)
+
+
+# =========================================================
+# NAVEGAÇÃO ENTRE TELAS
+# =========================================================
+
+if "tela_atual" not in st.session_state:
+    st.session_state["tela_atual"] = "Busca nos Boletins"
+
+col_nav1, col_nav2 = st.columns(2)
+with col_nav1:
+    if st.button(
+        "Busca nos Boletins",
+        type="primary" if st.session_state["tela_atual"] == "Busca nos Boletins" else "secondary",
+        width="stretch",
+    ):
+        st.session_state["tela_atual"] = "Busca nos Boletins"
+        st.rerun()
+with col_nav2:
+    if st.button(
+        "Áreas Afetadas por Chuva",
+        type="primary" if st.session_state["tela_atual"] == "Áreas Afetadas por Chuva" else "secondary",
+        width="stretch",
+    ):
+        st.session_state["tela_atual"] = "Áreas Afetadas por Chuva"
+        st.rerun()
+
+if st.session_state["tela_atual"] == "Áreas Afetadas por Chuva":
+    renderizar_tela_chuvas()
+    st.stop()
 
 
 # =========================================================
@@ -101,8 +190,6 @@ def obter_trecho(texto, termo, tamanho=280):
 # =========================================================
 # CABEÇALHO
 # =========================================================
-
-st.title("HydroSearchPE")
 
 st.caption(
     "Motor de Recuperação de Informação "
