@@ -100,6 +100,11 @@ def _renderizar_mapa(df_mapa: pd.DataFrame, col_janela: str, rotulo_janela: str)
         tooltip=tooltip,
     )
 
+    st.markdown(
+        "<style>.deck-tooltip { z-index: 9999 !important; pointer-events: none !important; }</style>",
+        unsafe_allow_html=True,
+    )
+
     evento_mapa = st.pydeck_chart(
         deck,
         width="stretch",
